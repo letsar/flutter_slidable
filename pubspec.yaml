@@ -1,6 +1,6 @@
 name: flutter_slidable
 description: A Flutter implementation of slidable list item with directional slide actions that can be dismissed.
-version: 5.2.0
+version: 5.3.0
 homepage: https://github.com/letsar/flutter_slidable
 repository: https://github.com/letsar/flutter_slidable
 issue_tracker: https://github.com/letsar/flutter_slidable/issues

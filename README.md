@@ -184,6 +184,7 @@ CustomSlidableAction(
 | `Slidable` | `enabled` | Turns the swipe on or off. |
 | | `direction` | Slides horizontally (default) or vertically. |
 | | `closeOnScroll` | Closes when the enclosing list scrolls. `true` by default. |
+| | `actionPaneShape` | Clips the actions to a shape, for example rounded corners. |
 | | `onActionPaneChanged` | Called when a pane has finished opening or closing. |
 | `ActionPane` | `extentRatio` | Size of the pane relative to the item. `0.5` by default. |
 | | `openThreshold`, `closeThreshold` | How far to drag before it opens or closes. |

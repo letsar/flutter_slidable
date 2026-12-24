@@ -1,150 +1,137 @@
-<!-- [![Build][github_action_badge]][github_action] -->
-[![Pub][pub_badge]][pub] [![BuyMeACoffee][buy_me_a_coffee_badge]][buy_me_a_coffee]
-
-[<img src="https://raw.githubusercontent.com/letsar/flutter_slidable/assets/flutter_favorite.png" width="100" />][flutter_favorite] **Slidable is a [Flutter Favorite][flutter_favorite] package!**
-
-
 # flutter_slidable
 
-A Flutter implementation of slidable list item with directional slide actions that can be dismissed.
+![A list whose items slide to reveal Pin, Share, Archive and Delete actions][banner]
 
-## Migration to 5.0.0
+[![Pub version](https://img.shields.io/pub/v/flutter_slidable?color=2A9D8F)][pub] [![Likes](https://img.shields.io/pub/likes/flutter_slidable?color=2A9D8F)][pub] [![Downloads](https://img.shields.io/pub/dm/flutter_slidable?color=2A9D8F)][pub] [![Sponsor](https://img.shields.io/badge/sponsor-%E2%9D%A4-E76F51)][sponsor]
 
-Version 5.0.0 migrates to the decoupled [`material_ui`](https://pub.dev/packages/material_ui) package and requires Flutter 3.47.0. Your app must use `material_ui` too, otherwise the built-in actions won't use its theme. Read the [migration guide](https://github.com/letsar/flutter_slidable/blob/master/MIGRATION.md) for the details.
+**Add swipe actions to any widget.** Swipe a list item to reveal actions on either side, or keep swiping to dismiss it.
 
-## Migration from 0.6.0
+[<img src="https://raw.githubusercontent.com/letsar/flutter_slidable/assets/flutter_favorite.png" width="28" align="center" alt="" />][flutter_favorite] It is a [Flutter Favorite][flutter_favorite] package.
 
-You can read this small guide to migrate from the 0.6 to the 1.0 version: https://github.com/letsar/flutter_slidable/wiki/Migration-from-version-0.6.0-to-version-1.0.0
+- **Two sides**: a start and an end action pane, horizontally or vertically, with right-to-left support.
+- **Four built-in motions**, and you can write your own.
+- **Dismissible**, with an optional confirmation.
+- **Well-behaved in lists**: closes when the list scrolls, when an action is tapped, or when another item opens if you want.
+- **Controllable from code** with a `SlidableController`.
 
-## Features
+## Installation
 
-* Accepts start (left/top) and end (right/bottom) action panes.
-* Can be dismissed.
-* 4 built-in action panes.
-* 2 built-in slide action widgets.
-* 1 built-in dismiss animation.
-* You can easily create custom layouts and animations.
-* You can use a builder to create your slide actions if you want special effects during animation.
-* Closes when a slide action has been tapped (overridable).
-* Closes when the nearest `Scrollable` starts to scroll (overridable).
-* Option to disable the slide effect easily.
-
-## Install
-
-In the `pubspec.yaml` of your flutter project, add the following dependency:
-
-```yaml
-dependencies:
-  flutter_slidable: <latest_version>
+```shell
+flutter pub add flutter_slidable
 ```
 
-In your library add the following import:
+Version 5 requires Flutter 3.47 and an app that uses [`material_ui`](https://pub.dev/packages/material_ui). Coming from an older version? Read the [migration guide][migration].
 
-```dart
-import 'package:flutter_slidable/flutter_slidable.dart';
-```
+## Quick start
 
-## Getting started
-
-Example:
+Wrap your list item in a `Slidable`, and give it an action pane:
 
 ```dart
 Slidable(
-  // Specify a key if the Slidable is dismissible.
-  key: const ValueKey(0),
-
-  // The start action pane is the one at the left or the top side.
-  startActionPane: ActionPane(
-    // A motion is a widget used to control how the pane animates.
-    motion: const ScrollMotion(),
-
-    // A pane can dismiss the Slidable.
-    dismissible: DismissiblePane(onDismissed: () {}),
-
-    // All actions are defined in the children parameter.
-    children: const [
-      // A SlidableAction can have an icon and/or a label.
-      SlidableAction(
-        onPressed: doNothing,
-        backgroundColor: Color(0xFFFE4A49),
-        foregroundColor: Colors.white,
-        icon: Icons.delete,
-        label: 'Delete',
-      ),
-      SlidableAction(
-        onPressed: doNothing,
-        backgroundColor: Color(0xFF21B7CA),
-        foregroundColor: Colors.white,
-        icon: Icons.share,
-        label: 'Share',
-      ),
-    ],
-  ),
-
-  // The end action pane is the one at the right or the bottom side.
-  endActionPane: const ActionPane(
-    motion: ScrollMotion(),
+  endActionPane: ActionPane(
+    motion: const DrawerMotion(),
     children: [
       SlidableAction(
-        // An action can be bigger than the others.
-        flex: 2,
-        onPressed: doNothing,
-        backgroundColor: Color(0xFF7BC043),
+        onPressed: (context) => archive(mail),
+        backgroundColor: const Color(0xFFF4A261),
         foregroundColor: Colors.white,
         icon: Icons.archive,
         label: 'Archive',
       ),
       SlidableAction(
-        onPressed: doNothing,
-        backgroundColor: Color(0xFF0392CF),
+        onPressed: (context) => delete(mail),
+        backgroundColor: const Color(0xFFE76F51),
         foregroundColor: Colors.white,
-        icon: Icons.save,
-        label: 'Save',
+        icon: Icons.delete,
+        label: 'Delete',
       ),
     ],
   ),
-
-  // The child of the Slidable is what the user sees when the
-  // component is not dragged.
-  child: const ListTile(title: Text('Slide me')),
-),
+  child: ListTile(title: Text(mail.title)),
+)
 ```
 
-## Motions
+`endActionPane` is revealed by swiping towards the start (to the left in English). Use `startActionPane` for the other side, or both.
 
-Any `ActionPane` has a motion parameter which allow you to define how the pane animates when the user drag the `Slidable`.
+## Choose a motion
 
-### Behind Motion
+The `motion` of an `ActionPane` defines how its actions appear:
 
-The actions appear as if they where behind the `Slidable`:
+| `BehindMotion` | `DrawerMotion` |
+| :---: | :---: |
+| ![Behind motion][behind_motion] | ![Drawer motion][drawer_motion] |
+| The actions stay in place, behind the item. | The actions open like drawers. |
+| **`ScrollMotion`** | **`StretchMotion`** |
+| ![Scroll motion][scroll_motion] | ![Stretch motion][stretch_motion] |
+| The actions follow the item. | The actions stretch as the item moves. |
 
-![Behind Motion][behind_motion]
+## Recipes
 
-### Drawer Motion
+### Swipe to dismiss
 
-Animate the actions as if they were drawers, when the `Slidable` is moving:
-
-![Drawer Motion][drawer_motion]
-
-### Scroll Motion
-
-The actions follow the `Slidable` while it's moving:
-
-![Scroll Motion][scroll_motion]
-
-### Stretch Motion
-
-Animate the actions as if they were streched while the `Slidable` is moving:
-
-![Stretch Motion][stretch_motion]
-
-### Controller
-
-You can use ```SlidableController``` to open or close the actions programmatically.
-The controller needs a `TickerProvider`, so create it in a `State` that mixes in `SingleTickerProviderStateMixin`:
+Add a `DismissiblePane` to the pane, and a `key` to the `Slidable`. Remove the item from your data in `onDismissed`.
 
 ```dart
-class _MyWidgetState extends State<MyWidget>
+Slidable(
+  key: ValueKey(mail.id),
+  endActionPane: ActionPane(
+    motion: const ScrollMotion(),
+    dismissible: DismissiblePane(
+      onDismissed: () => delete(mail),
+      // Optional: ask before dismissing.
+      confirmDismiss: () => askConfirmation(context),
+      closeOnCancel: true,
+    ),
+    children: [
+      SlidableAction(
+        onPressed: (context) => delete(mail),
+        icon: Icons.delete,
+        label: 'Delete',
+      ),
+    ],
+  ),
+  child: ListTile(title: Text(mail.title)),
+)
+```
+
+### Keep only one item open
+
+Wrap the list in a `SlidableAutoCloseBehavior`, and give the same `groupTag` to its items:
+
+```dart
+SlidableAutoCloseBehavior(
+  child: ListView.builder(
+    itemCount: mails.length,
+    itemBuilder: (context, index) => Slidable(
+      groupTag: 'mails',
+      endActionPane: ActionPane(
+        motion: const DrawerMotion(),
+        children: [
+          SlidableAction(
+            onPressed: (context) => archive(mails[index]),
+            icon: Icons.archive,
+          ),
+        ],
+      ),
+      child: ListTile(title: Text(mails[index].title)),
+    ),
+  ),
+)
+```
+
+### Open and close from code
+
+Create a `SlidableController` in a `State` with a ticker provider:
+
+```dart
+class MailTile extends StatefulWidget {
+  const MailTile({super.key});
+
+  @override
+  State<MailTile> createState() => _MailTileState();
+}
+
+class _MailTileState extends State<MailTile>
     with SingleTickerProviderStateMixin {
   late final controller = SlidableController(this);
 
@@ -158,53 +145,77 @@ class _MyWidgetState extends State<MyWidget>
   Widget build(BuildContext context) {
     return Slidable(
       controller: controller,
-      // ...
+      endActionPane: ActionPane(
+        motion: const DrawerMotion(),
+        children: [
+          SlidableAction(onPressed: (context) {}, icon: Icons.archive),
+        ],
+      ),
+      child: ListTile(
+        title: const Text('Tap the icon to see the actions'),
+        trailing: IconButton(
+          icon: const Icon(Icons.more_horiz),
+          onPressed: () => controller.openEndActionPane(),
+        ),
+      ),
     );
-  }
-
-  // Open the actions
-  void _handleOpen() {
-    controller.openEndActionPane();
-    // OR
-    //controller.openStartActionPane();
-  }
-
-  // Close the actions
-  void _handleClose() {
-    controller.close();
   }
 }
 ```
 
-## FAQ
+The controller also has `openStartActionPane()`, `close()` and `dismiss()`. Below a `Slidable`, get its controller with `Slidable.of(context)`.
 
-You can read the FAQ here: https://github.com/letsar/flutter_slidable/wiki/FAQ
+### Draw your own actions
 
-## Sponsoring
+`SlidableAction` shows an icon, a label or both. For anything else, use a `CustomSlidableAction`:
 
-I'm working on my packages on my free-time, but I don't have as much time as I would. If this package or any other package I created is helping you, please consider to sponsor me so that I can take time to read the issues, fix bugs, merge pull requests and add features to these packages.
+```dart
+CustomSlidableAction(
+  onPressed: (context) => archive(mail),
+  backgroundColor: Colors.teal,
+  child: const CircleAvatar(child: Icon(Icons.archive)),
+)
+```
 
-## Contributions
+## Main parameters
 
-Feel free to contribute to this project.
+| Widget | Parameter | What it does |
+| --- | --- | --- |
+| `Slidable` | `enabled` | Turns the swipe on or off. |
+| | `direction` | Slides horizontally (default) or vertically. |
+| | `closeOnScroll` | Closes when the enclosing list scrolls. `true` by default. |
+| | `onActionPaneChanged` | Called when a pane has finished opening or closing. |
+| `ActionPane` | `extentRatio` | Size of the pane relative to the item. `0.5` by default. |
+| | `openThreshold`, `closeThreshold` | How far to drag before it opens or closes. |
+| `SlidableAction` | `flex` | Size of the action relative to its siblings. |
+| | `autoClose` | Closes the pane after a tap. `true` by default. |
 
-If you find a bug or want a feature, but don't know how to fix/implement it, please fill an [issue][issue].  
-If you fixed a bug or implemented a feature, please send a [pull request][pr].
+More questions? See the [FAQ][faq], the [API reference][api] and the [example app][example].
+
+## Support this package
+
+I'm [Romain](https://github.com/letsar), and I maintain this package in my free time. If it saves time for you or your company, you can [sponsor me on GitHub][sponsor] or [buy me a coffee][coffee]. It gives me more time to answer issues, review pull requests and keep up with new Flutter versions.
+
+You may also like my other packages: [flutter_staggered_grid_view](https://pub.dev/packages/flutter_staggered_grid_view) (masonry, quilted and other grids), [flutter_sticky_header](https://pub.dev/packages/flutter_sticky_header) (sticky headers for slivers), [gap](https://pub.dev/packages/gap) (space between widgets), [overflow_view](https://pub.dev/packages/overflow_view) (show what fits, count the rest).
+
+## Contributing
+
+Found a bug or missing a feature? [Open an issue][issues]. [Pull requests][pulls] are welcome too. The [changelog][changelog] lists what is new in each version.
 
 <!-- Links -->
-[github_action_badge]: https://github.com/letsar/flutter_slidable/workflows/Build/badge.svg
-[github_action]: https://github.com/letsar/flutter_slidable/actions
-[pub_badge]: https://img.shields.io/pub/v/flutter_slidable.svg
-[pub]: https://pub.dartlang.org/packages/flutter_slidable
-[codecov]: https://codecov.io/gh/letsar/flutter_slidable
-[codecov_badge]: https://codecov.io/gh/letsar/flutter_slidable/branch/main/graph/badge.svg
-[buy_me_a_coffee]: https://www.buymeacoffee.com/romainrastel
-[buy_me_a_coffee_badge]: https://img.buymeacoffee.com/button-api/?text=Donate&emoji=&slug=romainrastel&button_colour=29b6f6&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00
-[flutter_favorite_badge]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/flutter_favorite.png
-[flutter_favorite]: https://flutter.dev/docs/development/packages-and-plugins/favorites
-[behind_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/behind_motion.gif
-[drawer_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/drawer_motion.gif
-[scroll_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/scroll_motion.gif
-[stretch_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/stretch_motion.gif
-[issue]: https://github.com/letsar/flutter_slidable/issues
-[pr]: https://github.com/letsar/flutter_slidable/pulls
+[banner]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/banner.gif
+[pub]: https://pub.dev/packages/flutter_slidable
+[api]: https://pub.dev/documentation/flutter_slidable/latest/
+[example]: https://github.com/letsar/flutter_slidable/tree/master/example
+[changelog]: https://github.com/letsar/flutter_slidable/blob/master/CHANGELOG.md
+[issues]: https://github.com/letsar/flutter_slidable/issues
+[pulls]: https://github.com/letsar/flutter_slidable/pulls
+[sponsor]: https://github.com/sponsors/letsar
+[coffee]: https://www.buymeacoffee.com/romainrastel
+[flutter_favorite]: https://docs.flutter.dev/packages-and-plugins/favorites
+[migration]: https://github.com/letsar/flutter_slidable/blob/master/MIGRATION.md
+[faq]: https://github.com/letsar/flutter_slidable/wiki/FAQ
+[behind_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/motion_behind.gif
+[drawer_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/motion_drawer.gif
+[scroll_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/motion_scroll.gif
+[stretch_motion]: https://raw.githubusercontent.com/letsar/flutter_slidable/assets/motion_stretch.gif

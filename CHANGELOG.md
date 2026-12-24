@@ -3,6 +3,9 @@
 ### Added
 * `actionPaneShape` parameter on `Slidable` to clip the action panes to a shape (for example a `RoundedSuperellipseBorder`) instead of a plain rectangle [#564](https://github.com/letsar/flutter_slidable/pull/564)
 
+### Fixed
+* Disable `SlidableAction` and `CustomSlidableAction` when `onPressed` is null so tapping them leaves the action pane open.
+
 ## 5.2.0
 
 ### Added

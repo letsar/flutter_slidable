@@ -102,7 +102,7 @@ class CustomSlidableAction extends StatelessWidget {
       flex: flex,
       child: SizedBox.expand(
         child: OutlinedButton(
-          onPressed: () => _handleTap(context),
+          onPressed: onPressed == null ? null : () => _handleTap(context),
           style: OutlinedButton.styleFrom(
             padding: padding ?? EdgeInsets.zero,
             minimumSize: Size.zero,

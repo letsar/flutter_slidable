@@ -1,8 +1,45 @@
-import 'package:flutter_slidable/src/actions.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('a disabled action keeps the pane open', (tester) async {
+    final controller = SlidableController(tester);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Slidable(
+          controller: controller,
+          startActionPane: const ActionPane(
+            motion: BehindMotion(),
+            children: [
+              SlidableAction(onPressed: null, label: 'Delete'),
+            ],
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+
+    controller.openStartActionPane();
+    await tester.pumpAndSettle();
+
+    final action = find.text('Delete');
+    expect(
+      tester.getSemantics(action),
+      isSemantics(
+        hasEnabledState: true,
+        isEnabled: false,
+        hasTapAction: false,
+      ),
+    );
+
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    expect(controller.actionPaneType.value, ActionPaneType.start);
+  });
+
   group('CustomSlidableAction', () {
     testWidgets('can be pressed', (tester) async {
       final logs = <String>[];

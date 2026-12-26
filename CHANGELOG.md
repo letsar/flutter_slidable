@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+* Releasing a drag without velocity now uses the right threshold (`openThreshold` or `closeThreshold`) for the action pane opened by dragging left or up [#438](https://github.com/letsar/flutter_slidable/issues/438)
+
 ## 5.3.0
 
 ### Added

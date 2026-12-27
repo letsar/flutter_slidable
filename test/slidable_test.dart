@@ -575,6 +575,64 @@ void main() {
     expect(dismissed, isTrue);
   });
 
+  group('releasing a still drag', () {
+    for (final textDirection in TextDirection.values) {
+      for (final isStart in [true, false]) {
+        final isPositive = isStart == (textDirection == TextDirection.ltr);
+        final sign = isPositive ? 1.0 : -1.0;
+        final pane = isStart ? 'start' : 'end';
+
+        testWidgets(
+            'uses the thresholds of the $pane action pane '
+            'in ${textDirection.name}', (tester) async {
+          final controller = SlidableController(const TestVSync());
+          addTearDown(controller.dispose);
+          final actionPane = ActionPane(
+            motion: const BehindMotion(),
+            openThreshold: 0.2,
+            closeThreshold: 0.4,
+            children: [
+              SlidableAction(onPressed: (_) {}, icon: Icons.share),
+            ],
+          );
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: textDirection,
+              child: Slidable(
+                controller: controller,
+                startActionPane: isStart ? actionPane : null,
+                endActionPane: isStart ? null : actionPane,
+                child: const SizedBox(height: 50),
+              ),
+            ),
+          );
+
+          Future<void> dragBy(double ratio) async {
+            final width = tester.getSize(find.byType(Slidable)).width;
+            await tester.drag(
+              find.byType(Slidable),
+              Offset(sign * ratio * width, 0),
+            );
+            expect(controller.endGesture.value, isA<StillGesture>());
+            await tester.pumpAndSettle();
+          }
+
+          await dragBy(0.1);
+          expect(controller.ratio, 0);
+
+          await dragBy(0.3);
+          expect(controller.ratio, sign * 0.5);
+
+          await dragBy(-0.05);
+          expect(controller.ratio, sign * 0.5);
+
+          await dragBy(-0.2);
+          expect(controller.ratio, 0);
+        });
+      }
+    }
+  });
+
   group('onActionPaneChanged', () {
     Widget build(
       List<ActionPaneType> logs, {

@@ -110,8 +110,10 @@ class _SlidableGestureDetectorState extends State<SlidableGestureDetector> {
   void handleDragEnd(DragEndDetails details) {
     final delta = lastPosition - startPosition;
     final primaryDelta = directionIsXAxis ? delta.dx : delta.dy;
+    final isNegativePane = widget.controller.direction.value < 0;
+    final isOpening = isNegativePane ? primaryDelta <= 0 : primaryDelta >= 0;
     final gestureDirection =
-        primaryDelta >= 0 ? GestureDirection.opening : GestureDirection.closing;
+        isOpening ? GestureDirection.opening : GestureDirection.closing;
 
     widget.controller.dispatchEndGesture(
       details.primaryVelocity,
